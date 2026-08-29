@@ -4,11 +4,13 @@ import certifi
 ssl._create_default_https_context = lambda: ssl.create_default_context(
     cafile=certifi.where()
 )
+
 import streamlit as st
 import easyocr
 from PIL import Image
 import numpy as np
 import re
+
 
 @st.cache_resource
 def load_reader():
@@ -36,17 +38,17 @@ if uploaded_file:
 
     image = Image.open(uploaded_file)
 
- st.image(
-    image,
-    caption="Uploaded Product",
-    width="stretch"
-)
+    st.image(
+        image,
+        caption="Uploaded Product",
+        width="stretch"
+    )
 
     if st.button("Analyze Label"):
 
         with st.spinner("Reading label..."):
 
-           reader = load_reader()
+            reader = load_reader()
 
             results = reader.readtext(
                 np.array(image)
@@ -64,10 +66,7 @@ if uploaded_file:
             height=150
         )
 
-        # Check important details
-
         checks = {
-
             "MRP": bool(
                 re.search(
                     r"(MRP|₹|Rs)",
@@ -75,7 +74,6 @@ if uploaded_file:
                     re.IGNORECASE
                 )
             ),
-
             "Net Quantity": bool(
                 re.search(
                     r"(net weight|net wt|quantity|net qty)",
@@ -83,7 +81,6 @@ if uploaded_file:
                     re.IGNORECASE
                 )
             ),
-
             "Manufacturer": bool(
                 re.search(
                     r"(manufactured by|manufacturer|packed by)",
@@ -91,7 +88,6 @@ if uploaded_file:
                     re.IGNORECASE
                 )
             ),
-
             "Consumer Care": bool(
                 re.search(
                     r"(customer care|consumer care|helpline)",
@@ -110,7 +106,6 @@ if uploaded_file:
             if status:
                 st.success(f"✅ {item}: Found")
                 found += 1
-
             else:
                 st.error(f"❌ {item}: Not Found")
 
@@ -125,6 +120,5 @@ if uploaded_file:
 
         if score >= 75:
             st.success("🟢 GOOD – Most details detected")
-
         else:
             st.warning("🟡 NEEDS MANUAL REVIEW")
