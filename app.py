@@ -10,6 +10,15 @@ from PIL import Image
 import numpy as np
 import re
 
+@st.cache_resource
+def load_reader():
+    return easyocr.Reader(
+        ["en"],
+        gpu=False,
+        verbose=False
+    )
+
+
 st.set_page_config(
     page_title="LabelLens",
     page_icon="🔍"
@@ -27,17 +36,17 @@ if uploaded_file:
 
     image = Image.open(uploaded_file)
 
-    st.image(
-        image,
-        caption="Uploaded Product",
-        use_container_width=True
-    )
+ st.image(
+    image,
+    caption="Uploaded Product",
+    width="stretch"
+)
 
     if st.button("Analyze Label"):
 
         with st.spinner("Reading label..."):
 
-            reader = easyocr.Reader(["en"])
+           reader = load_reader()
 
             results = reader.readtext(
                 np.array(image)
